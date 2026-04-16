@@ -1,82 +1,134 @@
 "use client";
 
-// ハンバーガーメニューの開閉に useState を使うため Client Component
-import { useState } from "react";
+// ヘッダー: 雑誌的な薄い帯＋上質なハンバーガー。スクロールに応じて背景を変化
+// 理由: 固定ヘッダーが主張しすぎないよう、透明→クリーム薄重ねの二段構成にする
+import { useEffect, useState } from "react";
 
-// ナビゲーションリンクの定義（アンカーリンクでスムーススクロール）
 const navLinks = [
-  { href: "#menu", label: "メニュー" },
-  { href: "#access", label: "アクセス" },
-  { href: "#reservation", label: "ご予約" },
+  { href: "#menu", label: "Menu", jp: "メニュー", num: "01" },
+  { href: "#access", label: "Access", jp: "アクセス", num: "02" },
+  { href: "#reservation", label: "Reserve", jp: "ご予約", num: "03" },
 ];
 
-// ヘッダー: ロゴ + ナビゲーション + モバイルハンバーガーメニュー
 export default function Header() {
-  // モバイルメニューの開閉状態
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  // スクロール位置に応じてヘッダー背景を切り替え
+  useEffect(() => {
+    function onScroll() {
+      setScrolled(window.scrollY > 40);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-sm shadow-sm">
-      <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-        {/* ロゴ（店名。仮テキスト） */}
-        <a href="#" className="text-xl font-bold tracking-wide">
-          Hair Salon
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        scrolled
+          ? "bg-[var(--paper)]/85 backdrop-blur-md border-b border-[var(--bone)]"
+          : "bg-transparent"
+      }`}
+    >
+      <div className="max-w-[92rem] mx-auto px-6 md:px-10 h-16 md:h-20 flex items-center justify-between">
+        {/* ロゴ: セリフ体のロゴマーク */}
+        <a href="#" className="group flex items-baseline gap-2">
+          <span className="display-serif text-[1.35rem] md:text-[1.55rem] tracking-tight">
+            Maison
+          </span>
+          <span className="display-serif-italic text-[1.1rem] md:text-[1.25rem] text-[var(--brass)]">
+            Lumière
+          </span>
         </a>
 
-        {/* デスクトップナビ（md以上で表示） */}
-        <nav className="hidden md:flex gap-8">
+        {/* デスクトップナビ */}
+        <nav className="hidden md:flex items-center gap-10">
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-gray-700 hover:text-black transition-colors"
+              className="group flex items-baseline gap-2"
             >
-              {link.label}
+              <span className="text-[10px] tracking-[0.3em] text-[var(--ink-faint)] font-medium">
+                {link.num}
+              </span>
+              <span className="link-underline text-[0.78rem] tracking-[0.22em] uppercase font-medium text-[var(--ink)]">
+                {link.label}
+              </span>
             </a>
           ))}
+          <a
+            href="#reservation"
+            className="ml-4 inline-flex items-center gap-2 bg-[var(--ink)] text-[var(--paper)] px-5 py-2.5 text-[0.72rem] tracking-[0.28em] uppercase hover:bg-[var(--brass)] transition-colors duration-500"
+          >
+            Book
+            <span className="text-[var(--brass-light)] group-hover:text-[var(--paper)]">→</span>
+          </a>
         </nav>
 
-        {/* ハンバーガーボタン（md未満で表示） */}
+        {/* ハンバーガー（モバイル） */}
         <button
-          className="md:hidden flex flex-col gap-1.5 p-2"
+          className="md:hidden flex flex-col gap-[5px] p-2"
           onClick={() => setIsOpen(!isOpen)}
           aria-label="メニューを開く"
           aria-expanded={isOpen}
         >
-          {/* 3本線アイコン。isOpenでX形に変形 */}
           <span
-            className={`block w-6 h-0.5 bg-gray-700 transition-transform ${
-              isOpen ? "rotate-45 translate-y-2" : ""
+            className={`block w-6 h-px bg-[var(--ink)] transition-transform duration-300 ${
+              isOpen ? "rotate-45 translate-y-[6px]" : ""
             }`}
           />
           <span
-            className={`block w-6 h-0.5 bg-gray-700 transition-opacity ${
+            className={`block w-6 h-px bg-[var(--ink)] transition-opacity duration-300 ${
               isOpen ? "opacity-0" : ""
             }`}
           />
           <span
-            className={`block w-6 h-0.5 bg-gray-700 transition-transform ${
-              isOpen ? "-rotate-45 -translate-y-2" : ""
+            className={`block w-6 h-px bg-[var(--ink)] transition-transform duration-300 ${
+              isOpen ? "-rotate-45 -translate-y-[6px]" : ""
             }`}
           />
         </button>
       </div>
 
-      {/* モバイルメニュー（開閉） */}
-      {isOpen && (
-        <nav className="md:hidden bg-white border-t">
+      {/* モバイルメニュー: 上からスライドダウン */}
+      <nav
+        className={`md:hidden overflow-hidden transition-[max-height] duration-500 ease-out bg-[var(--paper)] border-t border-[var(--bone)] ${
+          isOpen ? "max-h-96" : "max-h-0"
+        }`}
+      >
+        <div className="px-6 py-6 space-y-4">
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="block px-4 py-3 text-sm text-gray-700 hover:bg-gray-50"
+              className="flex items-baseline justify-between border-b border-[var(--bone)] pb-3"
               onClick={() => setIsOpen(false)}
             >
-              {link.label}
+              <span className="flex items-baseline gap-3">
+                <span className="text-[10px] tracking-[0.3em] text-[var(--ink-faint)]">
+                  {link.num}
+                </span>
+                <span className="text-sm tracking-[0.2em] uppercase">
+                  {link.label}
+                </span>
+              </span>
+              <span className="display-jp text-xs text-[var(--ink-faint)]">
+                {link.jp}
+              </span>
             </a>
           ))}
-        </nav>
-      )}
+          <a
+            href="#reservation"
+            onClick={() => setIsOpen(false)}
+            className="block text-center mt-4 bg-[var(--ink)] text-[var(--paper)] px-5 py-3 text-[0.72rem] tracking-[0.28em] uppercase"
+          >
+            Book a Session
+          </a>
+        </div>
+      </nav>
     </header>
   );
 }
